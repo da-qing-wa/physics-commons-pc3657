@@ -1,0 +1,6 @@
+phase-independence check (2000 random perms, random phases): max |diff| = 6.821210263296962e-13
+OSR<9 permutations: 354096  both channels != 0: 324648
+diagonal Y/Z screen nonzero: all 353916  among both-channel-nonzero 324648
+min diagonal screen value among both-channel-nonzero: 92.0
+permutations NOT excluded (both channels != 0 and diagonal screen 0): 0
+OSR of those: {}

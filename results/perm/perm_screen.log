@@ -1,0 +1,5 @@
+permutations 362880 with OSR<9 (term rank < 9): 354096
+OSR distribution (all OSR<9): {3: 2556, 4: 5508, 5: 88128, 6: 132192, 7: 125712}
+chan_U != 0: 332640  chan_SUS != 0: 332640  both != 0: 324648
+OSR distribution (both channels != 0): {5: 80136, 6: 130464, 7: 114048}
+min nonzero channel norm (draw 1): 0.003239133448172797  max vanishing channel norm: 1.1891341506675392e-16

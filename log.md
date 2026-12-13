@@ -61,6 +61,7 @@ Numerics agree: the OSR-2 family search (code/search.py --kind osr2q2) gives |ch
   r=4, 3: channel constraint not met (res ≈ 30.5, 27.8 with chan ≈ 0.07).
 
 ## q=3 monomial gates Diag(φ)·Perm: rigorous exclusion (code/perm_screen.py, code/perm_classical_screen.py)
+- **[Superseded 2026-12-13, see "Monomial screen corrected" below: the U→Uᵀ quotient used here is not a symmetry of the checked conditions.]**
 - 9! = 362880 permutations; with generic phases OSR = term rank; OSR<9 for 354096 of them (full term rank ⇔ the 9 edges are a perfect matching ⇒ det is a single
   monomial ⇒ OSR=9 for ALL phases ⇒ excluded by App. A).
 - Reduced by local-permutation gauge × 4 orientations: 2837 classes; 2610 have both channels ≠ 0 at generic phases (the rest have a channel identically 0,
@@ -151,3 +152,29 @@ Numerics agree: the OSR-2 family search (code/search.py --kind osr2q2) gives |ch
 - Materials prepared: README.md, check_output.txt (C1 validation only), submission/ (C1 validation JSON + note), trace/trajectory.md
   (export_trace.py + an extra redaction pass kept in private/, since the export tool's own regex source escapes its patterns). .gitignore excludes
   private/, pkg/, refs/ (third-party sources), PROMPT.md, check_run/. Nothing has been published.
+
+## Published  [2026-12-12]
+- Public repo da-qing-wa/physics-commons-pc3657 at edd41b7d2931d5f42f17e593353ea4a613a2fa9a; issue OpenRSI-Foundation/physics-commons#677 (approved by the user before posting).
+
+## Monomial screen corrected; concurrent q=3 no-go  [2026-12-13]
+- Maintainer feedback on #677: perm_screen.py quotiented by U → Uᵀ, but the checked conditions (Y_U, Y_SUS, chan_U, chan_SUS plus Z for all four
+  orientations) are not invariant under Uᵀ (Y and chan are imposed only for U, SUS). Valid permutations were dropped, e.g. (1,8,5,6,2,4,7,0,3).
+- Fix: perm_screen.py / perm_classical_screen.py now test every permutation separately, with no quotient. Reruns (OMP_NUM_THREADS=4; logs in results/perm/):
+  - 9! = 362880; OSR<9: 354096 (OSR 3/4/5/6/7: 2556/5508/88128/132192/125712).
+  - Both channels ≠ 0 at generic phases: 324648 (OSR 5/6/7: 80136/130464/114048). Two independent phase draws agree on which channels vanish;
+    nonzero norms ≥ 3.2e-3, vanishing ≤ 1.2e-16.
+  - Phase-independent diagonal Y/Z screen: nonzero for all 324648 (min sum of squares 92; 353916 of all 354096). Phase independence checked: max diff 7e-13
+    over 2000 random perms × random phases. The batched screen equals the diagonal part of fdu.residuals exactly on 31 perms, including the example.
+    → 0 permutations survive. The conclusion (no nontrivial monomial qutrit FDU3 gate, any phases) is unchanged; only the counts change.
+  - The example (1,8,5,6,2,4,7,0,3): OSR 7, both channels ≠ 0, full residuals Y_U 4.90, Z_U 11.40 (same at 3 phase choices) → fails.
+- Audit of the old quotient (code/perm_quotient_audit.py; diagnostic only, reproduces the old 2837 classes / 2610 nontrivial reps and matches the old canon()
+  on 400 random perms): 272 of the 2837 classes mix trivial and nontrivial channel verdicts. 8316 permutations with both channels ≠ 0 had a trivial representative
+  and were never screened. Without the transpose (gauge × {U, SUS}), there are 4995 classes and the verdict is constant on each, but that is empirical and not used.
+- Concurrent result: M. Cárdenes Wuttig, J. Sous, G. M. Sommers, "All Gates in the Two-Qutrit Dual-Unitary Hierarchy", arXiv:2612.13676 (v1 2026-12-08).
+  Supplement Sec. XIII, Prop. S10: "For q=2 and q=3, and k finite, all FDU_k gates satisfy D_2=0 and/or D̃_2=0" (DU2 staircase for U and/or Uᵀ).
+  Main text: Ref. [40] (= arXiv:2606.23803) "found examples ... with q as small as 4". Since the checker's channels are contractions of the two DU2
+  residuals (Eq. (18) of 2606.23803), this settles the checked question for q = 3 in the negative, and agrees with our q = 2 proof.
+  Read: abstract, main text, the Prop. S10 statement and the end of its proof. Not checked: the full proof, or the map from their (U, Uᵀ) defects to the
+  checker's (U, SUS) orientations. An attempt to rebuild D_2 from Eq. (S9.13) with Φ_{U,1} = Λ_U was wrong: it vanishes when X_U ≠ 0, so that is not their Φ.
+  Their diagrams were not machine-readable, so I stopped there.
+- README updated: update/correction notes at the top, corrected monomial counts, new source.

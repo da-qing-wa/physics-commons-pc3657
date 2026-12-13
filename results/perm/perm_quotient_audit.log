@@ -1,0 +1,3 @@
+old: gauge x {U,SUS,UT,SUTS}: 2837 classes; reps with both channels != 0: 2610; classes with mixed channel verdict: 272; perms with both channels != 0 whose rep has a vanishing channel: 8316
+gauge x {U,SUS}: 4995 classes; reps with both channels != 0: 4565; classes with mixed channel verdict: 0; perms with both channels != 0 whose rep has a vanishing channel: 0
+example [1, 8, 5, 6, 2, 4, 7, 0, 3] both channels != 0: True ; old rep [1, 2, 3, 8, 0, 5, 6, 7, 4] both channels != 0: False
