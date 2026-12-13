@@ -1,0 +1,5 @@
+No q = 2 or q = 3 certificate exists in this submission (negative / partial result; see README.md).
+Validation of the pipeline on the published q = 4 record C1 (official checker, run with python3 -I from a separate directory):
+
+$ python3 -I check.py <abs>/results/C1   # published q=4 record C1 transcribed from arXiv:2606.23803 Eq. (E1)
+{"valid": true, "level": "A", "milestone": "L2", "score": 4, "objective": 4, "improves_record": false, "message": "Certified FDU3 with two directional one-site channels."}

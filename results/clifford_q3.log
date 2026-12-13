@@ -1,0 +1,5 @@
+symplectic group size 51840 time 0.7
+OSR distribution over Sp(4,3) reps: {1: 576, 3: 18432, 9: 32832}
+symplectic classes with OSR<9 and both channels nonzero: 0
+total dressed gates checked: 0  with FDU3 residual < 1e-9: 0  min residual: None
+smallest residual values (value: count): []

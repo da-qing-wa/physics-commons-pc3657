@@ -1,0 +1,30 @@
+residual at C1 (sampled): 0.0
+ jvp 0 0.7
+ jvp 64 17.8
+ jvp 128 36.6
+ jvp 192 56.5
+smallest 80 singular values of J:
+ [2.908e+01 2.876e+01 2.870e+01 2.710e+01 2.704e+01 2.702e+01 2.700e+01
+ 2.691e+01 2.506e+01 2.494e+01 2.490e+01 2.475e+01 2.474e+01 2.466e+01
+ 2.464e+01 2.461e+01 2.456e+01 2.442e+01 2.441e+01 2.440e+01 2.424e+01
+ 2.422e+01 2.413e+01 2.406e+01 2.397e+01 2.392e+01 2.353e+01 2.342e+01
+ 2.124e+01 1.060e+01 9.462e+00 8.565e+00 6.438e+00 6.112e+00 5.914e+00
+ 5.550e+00 5.422e+00 5.135e+00 7.063e-13 6.070e-13 5.603e-13 5.322e-13
+ 5.248e-13 5.131e-13 5.108e-13 4.969e-13 4.713e-13 4.591e-13 4.530e-13
+ 4.456e-13 4.274e-13 4.125e-13 3.933e-13 3.877e-13 3.822e-13 3.764e-13
+ 3.663e-13 3.595e-13 3.411e-13 3.375e-13 3.217e-13 2.931e-13 2.871e-13
+ 2.751e-13 2.611e-13 2.583e-13 2.449e-13 2.283e-13 2.032e-13 1.899e-13
+ 1.866e-13 1.825e-13 1.753e-13 1.736e-13 1.652e-13 1.617e-13 1.489e-13
+ 1.314e-13 1.117e-13 3.438e-14]
+gauge+phase span dim: 31  |J·gauge| max: 0.0
+tol 1e-06: numerical null-space dim 42  (non-gauge ≈ 11)
+tol 1e-05: numerical null-space dim 42  (non-gauge ≈ 11)
+tol 0.0001: numerical null-space dim 42  (non-gauge ≈ 11)
+tol 0.001: numerical null-space dim 42  (non-gauge ≈ 11)
+gap at index 214 values 5.134801692088405 3.249446715722269e-12
+non-gauge tangent directions: 12
+Λ_U: largest first-order violation singular values over non-gauge tangent space: [6.331e-02 1.917e-14 1.391e-14 1.207e-14 1.168e-14 8.296e-15]
+Ψ_U: largest first-order violation singular values over non-gauge tangent space: [1.000e+00 9.998e-01 7.611e-02 1.284e-14 8.205e-15 5.535e-15]
+Λ_SUS: largest first-order violation singular values over non-gauge tangent space: [6.136e-02 4.300e-14 2.678e-14 1.901e-14 1.203e-14 8.819e-15]
+Ψ_SUS: largest first-order violation singular values over non-gauge tangent space: [1.000e+00 5.894e-02 3.047e-14 2.543e-14 1.345e-14 8.574e-15]
+time 80.5
