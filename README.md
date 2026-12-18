@@ -13,7 +13,8 @@ The published record is q = 4 (gate C1, arXiv:2606.23803, Table II(a) and Eq. (E
 > i.e. the DU2 staircase condition for U and/or Uᵀ. That is, no qubit or qutrit FDU_k gate goes beyond DU2 in
 > both directions. The checker's two channels are contractions of the two DU2 residuals (Eq. (18) of
 > arXiv:2606.23803), so this is a general no-go for the checked question at q = 3 and agrees with item 1 at q = 2.
-> I have not checked their proof, or the leg conventions that match their (U, Uᵀ) to the checker's (U, SUS).
+> The mirror calculation below matches their (U, Uᵀ) to the checker’s (U, SUS) at level two.
+> I have not independently verified the full classification proof.
 > The results below are independent and narrower: a proof for q = 2, and exhaustive exclusions for two q = 3 families.
 >
 > **Correction (2026-12-13).** The first version of the monomial screen (item 2) quotiented permutations by
@@ -27,13 +28,10 @@ The published record is q = 4 (gate C1, arXiv:2606.23803, Table II(a) and Eq. (E
    - no two-qutrit Clifford gate (all |Sp(4,F3)| × 81 = 4,199,040 gates, up to phase) is a nontrivial FDU3 gate;
    - no monomial qutrit gate Diag(φ)·Perm, for any phases φ, is a nontrivial FDU3 gate (all 9! permutations, each tested
      separately).
-3. **C1's mechanism needs q ≥ 4 (lemma), but other mechanisms exist.**
-   - If the one-site maps Λ_U and Ψ_U both act perfectly (as *-isomorphisms) on nontrivial subalgebras 𝒜 and ℬ,
-     then 𝒜⊗ℬ embeds unitally in M_q, which needs q ≥ 4.
-   - C1 and the Ṽ4 family of the paper (which we reconstructed and checked) are of this type.
-   - However, I numerically found a q = 4 FDU3 gate near C1 (full residual 1.4e-26 at float64 precision) whose
-     maps are *not* partial isometries. Ψ_SUS has singular values (1, 1, 0.99939, 0.99939, 0.0349, …).
-     So perfect transmission is not necessary for FDU3, and the lemma gives no general bound below 4.
+3. **Perfect transmission on two subalgebras requires q ≥ 4.** This conditional lemma applies when
+   Λ and Ψ each transmit a nontrivial unital *-subalgebra perfectly. The saved q = 4 candidate
+   provides numerical evidence against requiring both **whole maps** to be partial isometries.
+   It leaves open whether perfect transmission on subalgebras is necessary.
 4. **Numerics (weak evidence; see the caveat).** Searches over U(9) and over structured families
    never got the q = 3 residual to zero while both channels stayed ≥ 0.1. But the same local-search
    methods also fail from random starts at q = 4, where solutions exist, so this is not evidence of
@@ -41,6 +39,11 @@ The published record is q = 4 (gate C1, arXiv:2606.23803, Table II(a) and Eq. (E
 
 **Status.** q = 2 is impossible (proved, item 1). For q = 3 this work excludes only Clifford and monomial gates (item 2);
 the general q = 3 case is settled by arXiv:2612.13676 (see the update above), not by anything here.
+
+Thanks to Xinglang Zhang and Zhiqing Cui for [review #2750](https://github.com/OpenRSI-Foundation/physics-commons/issues/2750).
+The integer phase test, Clifford argument, mirror calculation and q = 4 clarification below follow their review.
+The [listed results](https://github.com/OpenRSI-Foundation/physics-commons/issues/677#issuecomment-7768427931)
+are unchanged.
 
 ## The q = 2 argument
 
@@ -68,24 +71,50 @@ physical two-gate definition for random q = 2, 3 gates (difference 3e-16).
 Scripts: `code/q2_proof_checks.py` (symbolic check of the λ_k, the case analysis, the channel identity,
 and 200 random OSR-2 samples).
 
+## Mirror conventions
+
+Use the realignment M[(i,j),(b,a)] = V[aj,bi] of [Cárdenes Wuttig, Sous and Sommers](https://arxiv.org/pdf/2612.13676v1)
+and set A = M†M, B = MM†. The unnormalized level-two defect is
+
+    D(V) = (M† ⊗ I) [I ⊗ (A − I)] (M ⊗ I).
+
+Its entry [(B′,A′,C′),(b,a,c)] equals X[(a,A′),(b,B′),(c,C′)] in the folded convention.
+Summing the common first index gives P, and the middle factor gives E − δδᵀ.
+Expanding the squared Frobenius norm and using tr₃(A₂₃) = qI by unitarity gives
+
+    ‖D(V)‖² = Tr(B₁₂ A₂₃ B₁₂ A₂₃) − q Tr(B²).
+
+For SUS the realignment is Mᵀ, and for Uᵀ it is SMS, with S the swap and M computed for U.
+Transposing the trace product in the first case and reversing the sites in the second gives
+Tr(A₁₂ B₂₃ A₁₂ B₂₃) in both cases by cyclicity. Also Tr(A²) = Tr(B²). Thus D(Uᵀ) vanishes
+exactly when X(SUS) does. This matches the level-two alternatives in Prop. S10. It gives no
+transpose symmetry for the joint Y and channel tests.
+
 ## q = 3 exclusions
 
-* **Clifford** (`code/clifford_q3.py`). A breadth-first search from F⊗I, I⊗F, S⊗I, I⊗S, CSUM gives |Sp(4,3)| = 51,840.
-  OSR and whether each channel vanishes do not depend on the Pauli factor. OSR distribution: {1: 576, 3: 18,432, 9: 32,832}.
-  None of the OSR-3 classes has both channels nonzero, and OSR 9 is excluded by step 1. App. E of the paper sampled
-  10^5 Clifford gates; this check is exhaustive, for the checker's nontriviality condition.
-* **Monomial** (`code/perm_screen.py`, `code/perm_classical_screen.py`). Every permutation is tested on its own;
-  no symmetry quotient is used.
-  - With generic phases, a permutation gate's OSR is the term rank of a 9-edge bipartite graph.
-    Full term rank means the 9 edges form a single perfect matching, so OSR = 9 for every choice of phases.
-  - 354,096 of the 9! = 362,880 permutations have OSR < 9 (OSR 3/4/5/6/7: 2,556 / 5,508 / 88,128 / 132,192 / 125,712).
-  - 324,648 of them have both channels nonzero at generic phases (OSR 5/6/7: 80,136 / 130,464 / 114,048).
-    This was checked at two independent random phase draws, which agree. Nonzero channel norms are ≥ 3.2e-3, and
-    vanishing ones are ≤ 1.2e-16.
-  - If all external folded legs are diagonal, every internal leg is forced diagonal and the phases cancel.
-    So those Y and Z components do not depend on φ (checked: max difference 7e-13 over 2,000 random gates and phases).
-  - Every one of the 324,648 has such a component that is nonzero (smallest sum of squares: 92). So none passes,
-    for any phases. Output: `results/perm/*.log`, `results/perm/q3_perm_all.npz`.
+* **Clifford.** A first-site Pauli label v has output labels Av and Cv over the field of three
+  elements. Preservation of the symplectic form gives AᵀJA + CᵀJC = J. Each block is 2×2, so
+  det A + det C = 1. If A is invertible, tracing out the first site kills every nonidentity input
+  Pauli and Λ = 𝒟. If C is invertible, Ψ = 𝒟. At least one holds, so Ψ∘Λ = 𝒟 regardless of
+  Pauli phases. The independent enumeration in `code/clifford_q3.py` gives 51,840 symplectic
+  classes with OSR counts {1: 576, 3: 18,432, 9: 32,832}.
+* **Monomial** ([integer screen](code/perm_exact.py)). Test all 362,880 permutations, including
+  full term rank, separately in both directions. Write the gate as a permutation with one phase
+  per input. On a diagonal matrix unit there are nine equally weighted paths. Depolarization
+  requires three paths per output value, independent of phases. On an off-diagonal matrix unit
+  the target is zero. With all phase factors set to one, each pair with matching traced outputs contributes
+  +1 to the unnormalized entry. A zero count therefore means there are no terms at any phases.
+  A failed test there proves the channel difference is a nonzero trigonometric polynomial,
+  hence generically nonzero. This decides identical vanishing with integers.
+  - For diagonal folded input b, the permutation and the common environment input force both
+    outputs of P to be diagonal. This propagates through E and X, then through Y. In Z, diagonal d
+    forces i and l diagonal in X, so both remaining gates have diagonal inputs too. All phases cancel.
+  - 324,648 permutations have both channel differences generically nonzero. Among them the minimum
+    sum of squares is **4 for diagonal Y alone**, 88 for diagonal Z alone and 92 combined.
+    Thus Y already excludes all of them at **every** phase choice. Zero permutations survive.
+  - The earlier numerical scripts `code/perm_screen.py` and `code/perm_classical_screen.py`
+    remain for comparison. For 354,096 permutations of term rank below 9 the exact channel flags
+    agree with both saved draws. None of the 8,784 full-term-rank permutations passes both channels.
   - *Correction.* The first version quotiented by local-permutation gauge × {U, SUS, Uᵀ, SUᵀS} and screened one
     representative per class (2,837 classes, of which 2,610 were nontrivial). U → Uᵀ does not preserve the condition set,
     so 272 classes mixed trivial and nontrivial channels. As a result, 8,316 permutations with both channels nonzero
@@ -113,13 +142,38 @@ converges slowly, which points to a degenerate solution set and may explain why 
 
 **Ṽ4** (`code/vtilde4.py`): the paper's ten-Hadamard network (Eq. `4pyr_chm`), rebuilt from its figure, has residual 0
 with real Hadamards. With random-phase complex Hadamards the residual is ≤ 5e-26 and the channel norms range over 0.08–0.999,
-while Λ always has singular values (1,1,0,…) and Ψ has (1,1,1,1,0,…).
+while in these samples Λ has singular values (1,1,0,…) and Ψ has (1,1,1,1,0,…).
 
-**Non-partial-isometry FDU3 gate** (`code/test_conjecture_H.py`, `code/refine_gn.py`):
-- Method: minimize residual + 10⁴·relu(δ − dist01)², where dist01 measures how far the Λ/Ψ spectra are from {0,1}.
-  Then refine with pseudo-inverse Gauss–Newton.
-- Result for δ = 0.05: full residual (all six Y/Z blocks) 1.4e-26, unitarity defect 9e-16, |chan| = 0.99935, dist01 = 0.051.
-  Saved as `results/conjH/d0.05_s1_gn.npy`.
+### What the q = 4 candidate shows
+
+For a bistochastic channel, preservation of the Hilbert–Schmidt norm gives equality in both
+Schwarz inequalities because their positive differences have trace zero. This characterizes
+the [multiplicative domain](https://arxiv.org/pdf/1701.06205#page=4) (Rahaman, Theorem 1.1).
+A partial isometry on the whole space requires **every** singular value to be 0 or 1. For example, averaging the identity channel with diagonal pinching preserves the
+diagonal algebra while halving off-diagonal entries. Conversely, averaging the identity with
+complete depolarization preserves only scalars perfectly while retaining half of each traceless input.
+
+**Conditional lemma.** Suppose Λ and Ψ preserve nontrivial unital *-subalgebras 𝒜 and ℬ perfectly.
+Normalized partial trace followed by reinserting identity is an orthogonal projection. Equality of
+norms forces U(A⊗I)U† = I⊗Λ(A) and U(B⊗I)U† = Ψ(B)⊗I on the respective algebras. These images
+commute and act faithfully on separate sites, so multiplication embeds 𝒜⊗ℬ into M_q.
+A nonzero proper projection and its complement in each factor yield four nonzero orthogonal
+projections in M_q. Thus q ≥ 4.
+
+**Numerical evidence.** The saved [near-C1 candidate](results/conjH/d0.05_s1_gn.npy) has a summed
+squared Y/Z residual of about 1.4×10⁻²⁶ in float64. After subtracting complete depolarization,
+the first two singular values of each map are as follows (rounded).
+
+| Map | First | Second |
+|---|---:|---:|
+| Ψ_U | 1.00000000 | 0.99995997 |
+| Λ_U | 1.00000000 | 0.99934730 |
+| Ψ_SUS | 1.00000000 | 0.99939062 |
+| Λ_SUS | 1.00000000 | 0.99934730 |
+
+The intermediate values weigh against whole-map partial isometry. The leading values remain
+consistent with perfect transmission on nontrivial subalgebras. Floating-point residuals and
+spectra certify neither an exact FDU3 gate nor the presence or absence of such subalgebras.
 
 ## Reproduction
 
@@ -129,12 +183,14 @@ OMP_NUM_THREADS=4 python3 code/validate_record.py           # C1/C2 residuals; w
 python3 -I check_run/check.py "$PWD/results/C1"              # official checker on C1 -> L2
 python3 code/q2_proof_checks.py                              # q=2 argument checks
 python3 code/clifford_q3.py                                  # exhaustive qutrit Clifford
-python3 code/perm_screen.py && python3 code/perm_classical_screen.py   # monomial qutrit gates (all permutations)
+python3 code/perm_exact.py                                  # integer monomial exclusion, NumPy only
+python3 code/perm_screen.py && python3 code/perm_classical_screen.py   # historical numerical comparison
 python3 code/perm_quotient_audit.py                          # diagnostic: what the old quotient skipped
 python3 code/search.py --kind full --q 3 --seeds 0:10 --w 1e4 --c 0.1  # example search
 python3 code/tangent_c1.py 300000                            # tangent space at C1
 python3 code/vtilde4.py                                      # Ṽ4 family: residual and spectra
-python3 code/conjH_point.py 0.05 1 && python3 code/refine_gn.py results/conjH/d0.05_s1.npy out.npy  # non-0/1 FDU3 gate
+python3 code/conjH_point.py 0.05 1 && python3 code/refine_gn.py results/conjH/d0.05_s1.npy out.npy  # numerical candidate
+python3 code/chan_spectra.py results/conjH/d0.05_s1_gn.npy   # saved candidate, traceless spectra
 ```
 Requires numpy, scipy, sympy, torch (CPU).
 

@@ -1,6 +1,5 @@
 import sys, glob, numpy as np, torch
 sys.path.insert(0, 'code'); import fdu
-from validate_record import grab
 np.set_printoptions(precision=4, suppress=True, linewidth=170)
 def ptrace(rho, dims, keep):
     n=len(dims); r=rho.reshape(dims+dims)
@@ -23,6 +22,18 @@ def report(name,U,q):
         L,P=chans(V,q)
         print('   ',o,'Λ sv',np.linalg.svd(L,compute_uv=False).round(3),' Ψ sv',np.linalg.svd(P,compute_uv=False).round(3))
 if __name__=='__main__':
+    if len(sys.argv) == 2:
+        # Check the saved q=4 candidate without needing the paper's LaTeX source.
+        U = np.load(sys.argv[1], allow_pickle=False)
+        delta = np.eye(4).ravel()
+        for o in ('U', 'SUS'):
+            V = fdu.orient(torch.tensor(U),4,o).reshape(16,16).numpy()
+            L,P = chans(V,4)
+            for name,C in (('Ψ',P),('Λ',L)):
+                sv = np.linalg.svd(C - np.outer(delta,delta)/4, compute_uv=False)
+                print(f"{name}_{o} traceless: {sv[0]:.12f} {sv[1]:.8f}")
+        sys.exit()
+    from validate_record import grab
     report('C1',grab('eq:FDU3_cliff_rank_4')/2,4)
     report('C2',grab('eq:FDU3_cliff_rank_8')/(2*np.sqrt(2)),4)
     for f in sorted(glob.glob('results/q2_nonDU2/*.npy'))[:1]:

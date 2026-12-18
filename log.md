@@ -89,9 +89,12 @@ Numerics agree: the OSR-2 family search (code/search.py --kind osr2q2) gives |ch
 - Conclusion: none of the local-search methods is calibrated (all fail at q=4), so q=3 search failures are only weak evidence.
 
 ## Structural observations
-- Perfect-transmission lemma: if Λ_U (left-in→right-out) is a *-isomorphism on a subalgebra 𝒜 and Ψ_U (left-in→left-out) on ℬ, then
+- Perfect-transmission lemma: if Λ_U (left-in→right-out) is a *-isomorphism on a unital *-subalgebra 𝒜 and Ψ_U (left-in→left-out) on ℬ, then
   U(A⊗I)U† = I⊗Λ(A), U(B⊗I)U† = Ψ(B)⊗I (proof: if Y unitary and tr_0(Y)/q unitary W then (I⊗W†)Y has all diagonal blocks = I, hence = I),
-  so [𝒜,ℬ]=0 and A⊗B ↦ AB is injective: 𝒜⊗ℬ embeds unitally in M_q. For q ≤ 3 this forces 𝒜 = C or ℬ = C, i.e. Λ or Ψ depolarizing, hence chan_U = 0.
+  so [𝒜,ℬ]=0 and A⊗B ↦ AB is injective: 𝒜⊗ℬ embeds unitally in M_q. For q ≤ 3 at least one algebra must be scalar.
+  Correction following [#2750](https://github.com/OpenRSI-Foundation/physics-commons/issues/2750):
+  a scalar multiplicative domain alone does not imply depolarization. For instance, averaging the identity channel
+  with complete depolarization halves all traceless inputs.
   For q=4, C1 realises 𝒜 ≅ ℬ ≅ M2 (Λ, Ψ have singular values 1,1,1,1,0,…).
 - Observation: in every FDU3 gate examined (C1, C2, the q=2 non-DU2 gates, DU2 qubit gates, DU gates) Ψ has singular values in {0,1};
   Λ too except for DU gates (where Ψ = depol, chan = 0). Conjecture (H): FDU3 with chan_V ≠ 0 ⇒ Λ_V, Ψ_V partial isometries ⇒ (lemma) q ≥ 4.
@@ -106,7 +109,7 @@ Numerics agree: the OSR-2 family search (code/search.py --kind osr2q2) gives |ch
   tangent directions need not be curve directions; so this is not conclusive.
 - Basin runs from ε = 0.01 / 0.03 perturbations converged to res 3e-9 … 5e-12 (ε=0.03 seed 0: 5.4e-12).
   Regenerated with output: `results/q4_nearC1/near_q4_s0.npy`, res 1.7e-12, |chan| ≈ 1, distance 0.305 from C1 and 0.086 from the
-  gauge orbit of C1 (6 restarts of an orbit fit) ⇒ a genuine non-gauge FDU3 deformation of C1. Its spectra:
+  gauge orbit of C1 (6 restarts of an orbit fit) ⇒ a candidate non-gauge deformation of C1. Its spectra:
   Λ_U sv (1, 1, 0.9998, 0.9998, 0, …), Ψ_U sv (1,1,1,1,0,…) — 0/1 up to 2e-4, which is within what an unpolished point near a singular
   variety can show (residual norm 1.3e-6). Polishing run + direct test (code/test_conjecture_H.py) started.
 - q=3 non-DU2 FDU3 search (penalty on |X|≥0.3, 12 restarts): min res 1.885 (all equal) — none found (method uncalibrated).
@@ -131,27 +134,38 @@ Numerics agree: the OSR-2 family search (code/search.py --kind osr2q2) gives |ch
   → candidate counterexample to (H). Being checked: unconstrained refinement to machine precision (code/refine_conjH.py),
   and δ = 0.05, 0.1 runs. Caveat until then: on a singular variety the residual can vanish to high order in the distance.
 
-## Conjecture (H) is FALSE (numerically, to machine precision)  [~23:25]
+## Numerical evidence against whole-map partial isometry (H)  [~23:25]
 - δ=0.05 seed 1 point regenerated (results/conjH/d0.05_s1.npy), then Gauss–Newton with pseudo-inverse on fresh 200k-row subsamples
   (code/refine_gn.py): the first step (‖dx‖ = 2.1e-9) takes the FULL Y/Z residual (all 6 blocks, 8.65M real rows) from 7.7e-18 to 1.4e-26
   (float64 floor); later steps ~2e-16 and res stays 1.2e-26. Unitarity defect 8.9e-16. |chan_U| = |chan_SUS| = 0.99935.
   Spectra (results/conjH/d0.05_s1_gn.npy):
     Λ_U = Λ_SUS sv (1, 1, 0.99934730, 0.99934730, 3.12e-4, 3.12e-4, …)
     Ψ_U sv (1, 1, 0.99995997, 0.99995997, 8.95e-3, 8.95e-3, …);  Ψ_SUS sv (1, 1, 0.99939062, 0.99939062, 3.49e-2, 3.49e-2, …)
-  → a q=4 FDU3 gate with nonzero channels whose one-site maps are NOT partial isometries. Perfect transmission is therefore not necessary,
-  and the lemma (q ≥ 4 for perfect transmission) does not extend to a general bound. The q=3 question remains open.
+  Correction following #2750: after subtracting complete depolarization, all four maps still have a leading
+  singular value numerically equal to one. The intermediate values weigh against whole-map partial isometry,
+  but allow perfect transmission on a subalgebra. The saved point is a numerical candidate only.
 - Consistent with the δ=0.02/0.05/0.1 constrained runs (res 1e-16 / 8e-18 / 7e-14 at dist01 0.021 / 0.051 / 0.100).
   The first-order tangent test was right to flag violating directions.
 
 ## Wrap-up  [2026-12-12 ~23:35 EST; ~1 h 50 min wall time since 21:46]
 - Outcome: no q=2/3 certificate. q=2 impossible (proof in README). q=3: Clifford and monomial excluded exhaustively; generic searches failed but are uncalibrated
-  (they also fail at q=4 from random starts). Conjecture (H) — which would have implied q ≥ 4 — is false (non-0/1 FDU3 gate at q=4, res 1.4e-26).
+  (they also fail at q=4 from random starts). The near-C1 candidate gives numerical evidence against (H) at q=4, squared residual 1.4e-26.
 - Stopped here rather than spend the remaining time-box on more uncalibrated q=3 searches; the most useful next step would be a search method that
   finds q=4 nontrivial solutions from random starts (then its q=3 failure would mean something), or an algebraic attack on OSR<9 qutrit gates.
 - refine_conjH.py (L-BFGS polishing of the δ=0.02 point) was stopped deliberately (exit 143) in favour of refine_gn.py.
 - Materials prepared: README.md, check_output.txt (C1 validation only), submission/ (C1 validation JSON + note), trace/trajectory.md
   (export_trace.py + an extra redaction pass kept in private/, since the export tool's own regex source escapes its patterns). .gitignore excludes
   private/, pkg/, refs/ (third-party sources), PROMPT.md, check_run/. Nothing has been published.
+
+## Review of the listed results [2026-12-18]
+
+- [Xinglang Zhang and Zhiqing Cui, #2750](https://github.com/OpenRSI-Foundation/physics-commons/issues/2750)
+  supplied the path-count test, Clifford argument, mirror identity and q=4 qualification. See the corrected README.
+- `python3 code/perm_exact.py` tested all 362,880 permutations including full term rank. Of these, 324,648
+  passed both generic channel tests. Minimum diagonal squared sums were 4 (Y), 88 (Z) and 92 (combined).
+  Zero survivors. Both channel flags matched both saved draws on every one of the 354,096 earlier cases.
+- `python3 code/chan_spectra.py results/conjH/d0.05_s1_gn.npy` reproduces the spectra after removing the
+  depolarizing component. The three listed exclusions are unchanged.
 
 ## Published  [2026-12-12]
 - Public repo da-qing-wa/physics-commons-pc3657 at edd41b7d2931d5f42f17e593353ea4a613a2fa9a; issue OpenRSI-Foundation/physics-commons#677 (approved by the user before posting).

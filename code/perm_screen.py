@@ -6,15 +6,15 @@ Y_U, Y_SUS, Z_U, Z_SUS, Z_UT, Z_SUTS, chan_U, chan_SUS. Y and chan are imposed o
 U -> U^T does not map the condition set to itself, and a class representative can have a vanishing channel
 while other members do not (e.g. (1,8,5,6,2,4,7,0,3)). Each permutation is now treated on its own.
 
+This reproduces the historical numerical comparison. Use perm_exact.py for the proof.
+
 Steps:
  1. OSR. With generic phases, the operator Schmidt rank of a permutation gate is the term rank of its
     realignment (9 entries, one per input). If the 9 entries sit in distinct rows and distinct columns of the
     realignment, its determinant is a single monomial, so OSR = 9 for EVERY choice of phases; App. A of
-    arXiv:2606.23803 (Step 1 of the README) then forces chan_U = 0. Those permutations are excluded.
- 2. Channels, for every remaining permutation, at two independent random phase draws. The entries of
-    chan_U and chan_SUS are trigonometric polynomials in phi, so a channel that vanishes at a random point
-    vanishes identically (with probability 1); a nonzero value at either draw means "generically nonzero".
-    The two draws must agree on which channels vanish; the script stops if they do not.
+    arXiv:2606.23803 (Step 1 of the README) then forces chan_U = 0 if Z_U = 0. Those permutations are excluded.
+ 2. Compare channel norms at two random phase draws. Agreement at floating-point tolerance
+    is a numerical check only. The integer path count in perm_exact.py decides identical vanishing.
 
 Output: results/perm/q3_perm_all.npz with every OSR<9 permutation, its generic OSR and its two channel norms.
 code/perm_classical_screen.py then applies the phase-independent Y/Z screen to all of them.
